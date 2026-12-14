@@ -1,4 +1,6 @@
-FROM golang:1.25-trixie as build
+FROM golang:1.27-trixie AS build
+# Let go.mod's go line pull a newer patch toolchain if this image is older.
+ENV GOTOOLCHAIN=auto
 
 ARG FDB_VERSION='7.3.7'
 ARG FDB_CLIENTS_DEB_SHA256_SUM='1b620971319c3ad149f2fb09b2fed639fb558120a296538133c4f2358836e983'
@@ -13,7 +15,7 @@ RUN go mod download
 COPY . .
 RUN go build -o /go/bin/dhstore ./cmd/dhstore
 
-FROM gcr.io/distroless/base-debian11
+FROM gcr.io/distroless/base-debian13
 
 COPY --from=build /go/bin/dhstore /usr/bin/
 COPY --from=build /usr/lib/libfdb_c.so \

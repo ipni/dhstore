@@ -1,6 +1,6 @@
 module github.com/ipni/dhstore
 
-go 1.25.0
+go 1.27.5
 
 require (
 	// Foundation DB golang binding version 7.3.7
