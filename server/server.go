@@ -354,12 +354,14 @@ func (s *Server) handleDeleteMhs(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleError(w http.ResponseWriter, err error) {
-	var status int
-	switch err.(type) {
-	case dhstore.ErrUnsupportedMulticodecCode, dhstore.ErrMultihashDecode, dhstore.ErrInvalidHashedValueKey:
+	var (
+		errUnsupported dhstore.ErrUnsupportedMulticodecCode
+		errDecode      dhstore.ErrMultihashDecode
+		errInvalidKey  dhstore.ErrInvalidHashedValueKey
+	)
+	status := http.StatusInternalServerError
+	if errors.As(err, &errUnsupported) || errors.As(err, &errDecode) || errors.As(err, &errInvalidKey) {
 		status = http.StatusBadRequest
-	default:
-		status = http.StatusInternalServerError
 	}
 	http.Error(w, err.Error(), status)
 }
